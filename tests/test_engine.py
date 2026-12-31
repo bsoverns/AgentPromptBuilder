@@ -502,3 +502,36 @@ def test_schwab_template_never_merges_or_deploys_in_any_run_mode(templates, proj
         assert "Never call Schwab" in out and "Never merge the PR, in any run mode" in out
         assert "**Merge**" not in out and "gh pr merge" not in out and "Deploy to production" not in out
         assert "**Hand-off**" in out
+
+
+# -- Game studio template ------------------------------------------------------
+
+
+def _studio(templates, project, values=None, target="claude_code"):
+    template = next(t for t in templates["templates"] if t["id"] == "game_studio")
+    team = templates["team_presets"][template["team"]]
+    values = dict({"title": "T", "requirements": "R"}, **(values or {}))
+    return engine.build_prompt(templates, template, project, values, {}, team, target, {}, 1)
+
+
+def test_game_studio_every_step_has_its_own_member(templates):
+    template = next(t for t in templates["templates"] if t["id"] == "game_studio")
+    team = templates["team_presets"]["Game studio"]
+    roles = {a["role"] for a in team}
+    assert len({a["name"] for a in team}) == len(roles) == len(team)
+    assert roles <= set(templates["roles"])
+    used = {s.get("role", "lead") for s in engine.resolve_steps(templates, template)}
+    assert used == roles
+
+
+def test_game_studio_network_members_only_with_multiplayer(templates, project):
+    single = _studio(templates, project)
+    assert "**Code: network**" not in single and "**Network test**" not in single
+    online = _studio(templates, project, {"multiplayer": "Online"})
+    assert "**Code: network** (Link)" in online and "**Network test** (Ghost)" in online
+
+
+def test_game_studio_checks_the_start_time_first(templates, project):
+    out = _studio(templates, project)
+    assert "1. **Get oriented** (Morpheus)" in out and "before the start time, stop now" in out
+    assert "at most 4 members" in out
