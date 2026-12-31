@@ -51,7 +51,21 @@
     "security": "Looks for injection, secrets in code or logs, unsafe deserialization, path traversal, missing auth checks and vulnerable dependencies.",
     "docs":     "Keeps README, CHANGELOG and comments in step with the change.",
     "ops":      "A fetch-and-run helper on a cheaper model. Does only what its brief spells out: runs the listed commands (builds, test runs, CI watches), gathers data (searches, file contents, logs, web pages), copies or moves the named files, and posts text the lead already wrote, word for word. Returns facts, not opinions: exit codes, pass / fail counts, URLs, paths, and the exact failing lines. Stops on the first error and reports it. Makes no decisions, writes nothing of its own (code, tests, messages, commit or PR text) and never changes code, tests or expected results to make something pass. If it can't finish, it tells the lead what blocked it and never asks me to do the work.",
-    "architect": "Does the judgment work at the steps assigned to it: reading the code and the request, deciding behavior, the questions to me, the plan, writing the code, designing the tests and diagnosing failures. Reads the files itself rather than relying on a paraphrase."
+    "architect": "Does the judgment work at the steps assigned to it: reading the code and the request, deciding behavior, the questions to me, the plan, writing the code, designing the tests and diagnosing failures. Reads the files itself rather than relying on a paraphrase.",
+    "designer": "Owns the game design documents: the rules, the goals, the balance and the 30-minute path from beginning to end. Writes acceptance criteria that a tester can check. Cuts scope before quality. Doesn't write game code.",
+    "dev_lead": "Leads the coders. Splits the design into small tasks, gives each file one owner, defines the interfaces first, reviews each coder's work and integrates it. Works with the QA lead on defects. Reports to the Project Manager.",
+    "qa_lead": "Leads the testers and reviewers. Writes the test plan before the code exists, removes duplicate findings, ranks defects and gives the pass / fail verdict. The Development Lead can't overrule the verdict. Reports to the Project Manager.",
+    "coder_gameplay": "Writes the game rules, controls, player feedback, levels and balance values, with their tests. Reports to the Development Lead.",
+    "coder_ui": "Writes the menus, screens, in-game display, input settings and text display, with their tests. Reports to the Development Lead.",
+    "coder_backend": "Writes the save system, data files, settings and content loading, with their tests. Keeps game text in data files. Reports to the Development Lead.",
+    "coder_network": "On call: works only when the request needs multiplayer. Writes the connection, synchronization and disconnect handling, with their tests. Reports to the Development Lead.",
+    "build_release": "Owns the build, the export and the release ZIP. Makes sure a clean checkout builds and the export starts. Reports to the Development Lead.",
+    "art_audio": "Makes or finds the art, sound and music, and plans the trailer footage. Records the tool, source, author and license of each asset. Reports to the Project Manager.",
+    "tester_game": "Plays or drives the real build against the acceptance criteria. Reports crashes, blocked progress, confusing moments and the measured playtime, with steps and evidence. Never claims that the game is fun: only a person can decide that. Doesn't fix code. Reports to the QA lead.",
+    "reviewer_ui": "Reviews the frontend diff and screenshots: layout, readability at stream size, input, en-US text and consistency. Reports blocker / should fix / nit with file:line. Doesn't fix code. Reports to the QA lead.",
+    "reviewer_backend": "Reviews the game logic, save, data and build diff: correctness, edge cases, corrupt data, performance, secrets and unsafe file or network access. Reports blocker / should fix / nit with file:line. Doesn't fix code. Reports to the QA lead.",
+    "tester_network": "On call: works only when the request needs multiplayer. Tests two or more clients, delay, packet loss, disconnects and reconnects. Doesn't fix code. Reports to the QA lead.",
+    "rules_checker": "Runs an exact checklist from the project's rules files: size limits, file counts, disclosures, licenses and forbidden content. Returns a measured value and pass / fail for each item. Makes no judgment calls: sends unclear items to the QA lead."
   },
 
   "team_presets": {
@@ -61,7 +75,24 @@
     "Bug hunt":         [ { "name": "Morpheus", "role": "lead" }, { "name": "Trinity", "role": "reviewer" }, { "name": "Niobe", "role": "reviewer" }, { "name": "Mouse", "role": "qa" }, { "name": "Neo", "role": "coder" } ],
     "Review pair":      [ { "name": "Morpheus", "role": "lead" }, { "name": "Trinity", "role": "reviewer" }, { "name": "Niobe", "role": "reviewer" } ],
     "Cost saver - Opus lead":   [ { "name": "Morpheus", "role": "lead", "model": "opus" }, { "name": "Trinity", "role": "reviewer", "model": "opus" }, { "name": "Tank", "role": "ops", "model": "sonnet" } ],
-    "Cost saver - Sonnet lead": [ { "name": "Morpheus", "role": "lead", "model": "sonnet" }, { "name": "Oracle", "role": "architect", "model": "opus" }, { "name": "Trinity", "role": "reviewer", "model": "opus" } ]
+    "Cost saver - Sonnet lead": [ { "name": "Morpheus", "role": "lead", "model": "sonnet" }, { "name": "Oracle", "role": "architect", "model": "opus" }, { "name": "Trinity", "role": "reviewer", "model": "opus" } ],
+    "Game studio": [
+      { "name": "Morpheus", "role": "lead", "model": "opus" },
+      { "name": "Oracle", "role": "designer", "model": "opus" },
+      { "name": "Sati", "role": "art_audio", "model": "sonnet" },
+      { "name": "Neo", "role": "dev_lead", "model": "opus" },
+      { "name": "Tank", "role": "coder_gameplay", "model": "opus" },
+      { "name": "Switch", "role": "coder_ui", "model": "sonnet" },
+      { "name": "Apoc", "role": "coder_backend", "model": "sonnet" },
+      { "name": "Dozer", "role": "build_release", "model": "sonnet" },
+      { "name": "Link", "role": "coder_network", "model": "opus" },
+      { "name": "Trinity", "role": "qa_lead", "model": "opus" },
+      { "name": "Mouse", "role": "tester_game", "model": "sonnet" },
+      { "name": "Niobe", "role": "reviewer_ui", "model": "sonnet" },
+      { "name": "Seraph", "role": "reviewer_backend", "model": "opus" },
+      { "name": "Keymaker", "role": "rules_checker", "model": "haiku" },
+      { "name": "Ghost", "role": "tester_network", "model": "sonnet" }
+    ]
   },
 
   "delegation": {
@@ -217,6 +248,8 @@
                             "Bug fix": "Bug fix: reproduce it first with a failing test or in Demo, find the root cause, make the smallest fix, then show the test passes. If it can only be reproduced Live or on the real database, stop and give me the steps to run.",
                             "Cleanup": "Cleanup: no behavior change. The existing tests must pass unchanged; if one has to change, say why."
                           } },
+
+    "multiplayer":      { "label": "Multiplayer", "type": "choice", "options": ["", "Local (same PC)", "Online"], "hint": "Blank = single player: the network coder and tester stay on call" },
 
     "handoff_notes":    { "label": "What's already done / current state", "type": "text", "clear_on_copy": true, "hint": "Shown to the agent as hand-off context" },
     "next_request":     { "label": "What to do next", "type": "text", "section": "What to do next", "clear_on_copy": true }
@@ -743,6 +776,52 @@
         "ci_check",
         { "id": "handoff", "title": "Hand-off", "role": "lead",
           "text": "Stop here. Give me the PR link; I merge it. List what I need to do by hand before using the change (publish the database, rebuild the exe, restart the app), what wasn't tested, and anything found but not fixed with a recommendation." }
+      ]
+    },
+
+    {
+      "id": "game_studio",
+      "name": "Game studio - full team work item",
+      "description": "One playable piece of a game, built by a Project Manager, a designer, a Development Lead with coders, and a QA Lead with testers. Design -> plan -> test plan -> code and art -> integrate -> build -> test and review -> verdict -> development log -> PR -> you play it. Network members work only when Multiplayer is set.",
+      "branch_prefix": "feature", "branch_style": "dated", "commit_type": "feat", "team": "Game studio",
+      "fields": ["title", "multiplayer", "branch", "guidance", "requirements", "acceptance", "test_plan", "files", "reference", "out_of_scope", "handoff_notes"],
+      "rules": [
+        "This is a roster, not a list of agents to start. Start a member only when a step or a planned task needs that member, even if the Team section says to start each one. Run at most 4 members at the same time. Skip members with no work and don't start them to say so.",
+        "Start every Agent call's description with the member's name and a colon, for example `Neo: split the menu work`. My tracking office uses that name.",
+        "The Project Manager starts every member and passes the work between them, because a member may not be able to start other agents. Leads direct the work through their reports: the coders answer to the Development Lead, and the testers and reviewers answer to the QA Lead. A coder and a tester may exchange defect details through SendMessage, but both leads get the result.",
+        "Pass work between members as files and paths, not as long pasted text. The files in docs/ are the shared memory: a new session must be able to continue from them.",
+        "One owner for each file at a time. All members work in {repo_path}, not in separate worktrees, so my tracking office sees them.",
+        "Nobody approves their own work. Testers and reviewers report defects and don't fix them.",
+        "Keep the game playable at the end of every request. One small playable improvement is better than several unfinished ones."
+      ],
+      "steps": [
+        {"use": "orient", "text": "In {repo_path}, read {rules_file}, every document it names, README.md, and the end of docs/DEV_LOG.md if it exists. Summarize the current state in 3-5 lines. If the rules give a start time for the work, run a command to get the current date and time. If it's before the start time, stop now and tell me."},
+        "questions",
+        "sync_base",
+        "create_branch",
+        {"id": "design", "title": "Design", "role": "designer", "text": "Write or update the design for this request in docs/: what the player does, why it's fun, the exact rules and values, what is out of scope, and acceptance criteria that a tester can check. If the request doesn't change the design, say so and only confirm the criteria."},
+        {"use": "plan", "role": "dev_lead", "text": "Split the design into tasks. For each task give the owner, the files only that owner may change, the interface to other tasks, and the criteria it must meet. Put tasks that share files in sequence. List the risks and cut anything this request doesn't need."},
+        {"id": "test_plan_first", "title": "Test plan", "role": "qa_lead", "text": "Before any code is written, turn the acceptance criteria into a test plan: criterion, how to check it, who checks it.{test_plan_note} Send unclear criteria back to the designer."},
+        {"id": "code_gameplay", "title": "Code: gameplay", "role": "coder_gameplay", "text": "Do the gameplay tasks in the plan, with tests. If the plan has none, skip this step."},
+        {"id": "code_ui", "title": "Code: frontend", "role": "coder_ui", "text": "Do the frontend tasks in the plan, with tests. If the plan has none, skip this step."},
+        {"id": "code_backend", "title": "Code: backend and data", "role": "coder_backend", "text": "Do the save, data and settings tasks in the plan, with tests. If the plan has none, skip this step."},
+        {"id": "code_network", "title": "Code: network", "role": "coder_network", "when": "multiplayer", "text": "Do the network tasks in the plan, with tests, for this mode: {multiplayer}."},
+        {"id": "make_assets", "title": "Art and audio", "role": "art_audio", "text": "Make or find the assets in the plan, and record each one in the project's disclosure file in the same change. If the plan has none, skip this step."},
+        {"id": "integrate", "title": "Integrate", "role": "dev_lead", "text": "Review each coder's diff against the plan, integrate the work and resolve conflicts. Send problems back to the coder who owns the file."},
+        {"use": "build", "role": "build_release", "text": "Run {build_cmd}, {test_cmd} and {lint_cmd} (skip any that is blank or that {rules_file} doesn't define), then make the export and start it. Report exit codes and pass / fail counts. Send failures to the Development Lead."},
+        {"id": "play_test", "title": "Game test", "role": "tester_game", "cap": "run_code", "manual": "I'll play the build myself. Give me numbered steps and what success looks like.", "text": "Start the build and check each item assigned to you in the test plan. Give the steps, the result and evidence (output, screenshot or log). Say what you couldn't check."},
+        {"id": "review_ui", "title": "Frontend review", "role": "reviewer_ui", "text": "Review the frontend diff against {base_branch} and the screenshots. If nothing in the frontend changed, skip this step."},
+        {"id": "review_backend", "title": "Backend review", "role": "reviewer_backend", "text": "Review the rest of the diff against {base_branch} as if seeing it for the first time."},
+        {"id": "test_network", "title": "Network test", "role": "tester_network", "when": "multiplayer", "cap": "run_code", "manual": "I'll test multiplayer myself. Give me numbered steps and what success looks like.", "text": "Test the network items in the test plan with two or more clients."},
+        {"id": "rules_check", "title": "Rules check", "role": "rules_checker", "text": "Check the change and the export against each measurable rule in {rules_file} and the documents it names. Return a table: rule, measured value, pass / fail."},
+        {"use": "qa", "role": "qa_lead", "text": "Combine the reports, remove duplicates and rank the defects. The Development Lead assigns each blocker and should-fix to the coder who owns the file, then the person who found it checks the fix. After two rounds, stop and list what's left. Give a pass / fail verdict for each acceptance criterion with its evidence."},
+        {"id": "dev_log", "title": "Development log", "role": "lead", "text": "Add an entry to docs/DEV_LOG.md: the date, the request, what each member did, the AI tools and models used, the test results and the open problems. Update the project documents this change made untrue."},
+        {"use": "commit", "role": "lead"},
+        "push",
+        "create_pr",
+        "ci_check",
+        "merge",
+        {"id": "studio_handoff", "title": "Hand-off", "role": "lead", "unattended": "Report the PR link, how to start the build, and three short questions about how it feels to play. Say what wasn't tested, what was cut and the next task you recommend. I decide if it's fun.", "text": "Stop here. Give me the PR link, how to start the build, and three short questions about how it feels to play. Say what wasn't tested, what was cut and the next task you recommend. I decide if it's fun, and I merge it."}
       ]
     }
   ]
